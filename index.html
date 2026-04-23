@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Penyewaan Laptop - Tugas Akhir</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .card-laptop:hover { transform: translateY(-5px); transition: 0.3s; }
+        .hidden-section { display: none; }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+
+    <nav class="bg-blue-600 p-4 text-white shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold">Penyewaan Laptop</h1>
+            <div class="space-x-4">
+                <button onclick="showSection('katalog')" class="hover:underline">Katalog</button>
+                <button onclick="showSection('lacak')" class="hover:underline">Lacak & Status</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto p-6">
+        
+        <section id="katalog" class="content-section">
+            <h2 class="text-xl font-semibold mb-6">Pilih Laptop Sesuai Kebutuhanmu</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-4 rounded-xl shadow card-laptop">
+                    <img src="https://images.unsplash.com/photo-1517336714460-d13036815332?auto=format&fit=crop&q=80&w=400" alt="Macbook" class="rounded-lg mb-4 w-full h-40 object-cover">
+                    <h3 class="font-bold text-lg">MacBook Pro M2</h3>
+                    <p class="text-gray-600 text-sm mb-2">RAM 16GB, SSD 512GB - Editing & Coding</p>
+                    <p class="text-blue-600 font-bold mb-4">Rp 250.000 / Hari</p>
+                    <button onclick="pilihPembayaran('MacBook Pro M2', 250000)" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700">Sewa Sekarang</button>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl shadow card-laptop">
+                    <img src="https://images.unsplash.com/photo-1541807084-5c52b6b3adef?auto=format&fit=crop&q=80&w=400" alt="Laptop Gaming" class="rounded-lg mb-4 w-full h-40 object-cover">
+                    <h3 class="font-bold text-lg">ASUS ROG Zephyrus</h3>
+                    <p class="text-gray-600 text-sm mb-2">RTX 3060, RAM 16GB - Gaming & Render</p>
+                    <p class="text-blue-600 font-bold mb-4">Rp 200.000 / Hari</p>
+                    <button onclick="pilihPembayaran('ASUS ROG Zephyrus', 200000)" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700">Sewa Sekarang</button>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl shadow card-laptop">
+                    <img src="https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?auto=format&fit=crop&q=80&w=400" alt="Thinkpad" class="rounded-lg mb-4 w-full h-40 object-cover">
+                    <h3 class="font-bold text-lg">Lenovo ThinkPad X1</h3>
+                    <p class="text-gray-600 text-sm mb-2">i7 Gen 12, Ringan & Elegan - Office</p>
+                    <p class="text-blue-600 font-bold mb-4">Rp 150.000 / Hari</p>
+                    <button onclick="pilihPembayaran('Lenovo ThinkPad X1', 150000)" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700">Sewa Sekarang</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="pembayaran" class="content-section hidden-section bg-white p-8 rounded-xl shadow-lg max-w-2xl mx-auto">
+            <h2 class="text-2xl font-bold mb-4 text-center">Konfirmasi Pembayaran</h2>
+            <div class="border-b pb-4 mb-4">
+                <p>Item: <span id="pay-laptop" class="font-bold"></span></p>
+                <p>Total: <span id="pay-harga" class="font-bold text-green-600"></span></p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-center">
+                <div>
+                    <p class="font-semibold mb-2">Metode 1: QRIS</p>
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=PEMBAYARAN-LAPTOP-TA" alt="QRIS" class="mx-auto border p-2">
+                    <p class="text-xs mt-2 text-gray-500 italic">Scan untuk bayar via GoPay/OVO/Dana</p>
+                </div>
+                <div class="flex flex-col justify-center border-l pl-4">
+                    <p class="font-semibold mb-2">Metode 2: Transfer Bank</p>
+                    <div class="bg-gray-100 p-3 rounded">
+                        <p class="text-sm font-bold text-blue-800">BANK BCA</p>
+                        <p class="text-lg tracking-widest">1234-567-890</p>
+                        <p class="text-xs">a.n PT Penyewaan Laptop</p>
+                    </div>
+                </div>
+            </div>
+            <button onclick="konfirmasiSewa()" class="mt-8 w-full bg-green-600 text-white py-3 rounded-lg font-bold">Saya Sudah Bayar</button>
+        </section>
+
+        <section id="lacak" class="content-section hidden-section">
+            <h2 class="text-xl font-semibold mb-6">Status Peminjaman Aktif</h2>
+            <div id="lacak-container" class="bg-white p-6 rounded-xl shadow">
+                <p class="text-gray-500 italic text-center">Belum ada transaksi aktif.</p>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        let dataSewa = null;
+
+        function showSection(id) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.add('hidden-section'));
+            document.getElementById(id).classList.remove('hidden-section');
+        }
+
+        function pilihPembayaran(nama, harga) {
+            dataSewa = {
+                nama: nama,
+                harga: harga,
+                tglSewa: new Date(),
+                tglKembali: new Date(new Date().getTime() + (2 * 24 * 60 * 60 * 1000)) // Set 2 hari dari sekarang untuk simulasi
+            };
+            document.getElementById('pay-laptop').innerText = nama;
+            document.getElementById('pay-harga').innerText = "Rp " + harga.toLocaleString();
+            showSection('pembayaran');
+        }
+
+        function konfirmasiSewa() {
+            alert('Pembayaran sedang diverifikasi admin. Laptop kamu sedang disiapkan!');
+            updateLacak();
+            showSection('lacak');
+        }
+
+        function updateLacak() {
+            const container = document.getElementById('lacak-container');
+            if (!dataSewa) return;
+
+            const hariIni = new Date();
+            const deadline = dataSewa.tglKembali;
+            let statusWaktu = "Masa Peminjaman";
+            let statusColor = "text-blue-600";
+            
+            // Logika Batas Peminjaman & Denda
+            if (hariIni > deadline) {
+                const selisih = Math.ceil((hariIni - deadline) / (1000 * 60 * 60 * 24));
+                statusWaktu = `TERLAMBAT ${selisih} HARI (Denda: Rp ${ (selisih * 50000).toLocaleString() })`;
+                statusColor = "text-red-600";
+            }
+
+            container.innerHTML = `
+                <div class="border-l-4 border-blue-600 pl-4">
+                    <h3 class="text-lg font-bold">${dataSewa.nama}</h3>
+                    <p class="text-sm text-gray-600">Status: <span class="font-bold text-orange-500 animate-pulse">Laptop Dalam Pengiriman</span></p>
+                    <div class="mt-4 grid grid-cols-2 gap-4">
+                        <div>
+                            <p class="text-xs text-gray-500">Tanggal Pinjam:</p>
+                            <p class="text-sm">${dataSewa.tglSewa.toDateString()}</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500">Batas Pengembalian:</p>
+                            <p class="text-sm font-bold">${deadline.toDateString()}</p>
+                        </div>
+                    </div>
+                    <p class="mt-4 font-bold ${statusColor}">${statusWaktu}</p>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
